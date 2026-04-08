@@ -1,0 +1,233 @@
+local CosmicBlueberry = {}
+CosmicBlueberry.__index = CosmicBlueberry
+
+function CosmicBlueberry.new()
+    local self = setmetatable({}, CosmicBlueberry)
+    
+    local TweenService = game:GetService("TweenService")
+    local UserInputService = game:GetService("UserInputService")
+    
+    -- Main ScreenGui
+    self.ScreenGui = Instance.new("ScreenGui")
+    self.ScreenGui.Name = "CosmicBlueberryUI"
+    self.ScreenGui.ResetOnSpawn = false
+    self.ScreenGui.Parent = game:GetService("CoreGui")
+    
+    -- Main Frame (700x500 is perfect for both desktop & mobile)
+    self.MainFrame = Instance.new("Frame")
+    self.MainFrame.Name = "Main"
+    self.MainFrame.Size = UDim2.new(0, 700, 0, 500)
+    self.MainFrame.Position = UDim2.new(0.5, -350, 0.5, -250)
+    self.MainFrame.BackgroundColor3 = Color3.fromRGB(15, 20, 45)
+    self.MainFrame.BorderSizePixel = 0
+    self.MainFrame.Parent = self.ScreenGui
+    
+    local mainCorner = Instance.new("UICorner")
+    mainCorner.CornerRadius = UDim.new(0, 16)
+    mainCorner.Parent = self.MainFrame
+    
+    local mainStroke = Instance.new("UIStroke")
+    mainStroke.Color = Color3.fromRGB(138, 43, 226) -- blueberry purple glow
+    mainStroke.Thickness = 3
+    mainStroke.Parent = self.MainFrame
+    
+    -- Title Bar
+    self.TitleBar = Instance.new("Frame")
+    self.TitleBar.Size = UDim2.new(1, 0, 0, 60)
+    self.TitleBar.BackgroundColor3 = Color3.fromRGB(25, 30, 60)
+    self.TitleBar.Parent = self.MainFrame
+    
+    local titleCorner = Instance.new("UICorner")
+    titleCorner.CornerRadius = UDim.new(0, 16)
+    titleCorner.Parent = self.TitleBar
+    
+    -- Title Text
+    local titleLabel = Instance.new("TextLabel")
+    titleLabel.Size = UDim2.new(1, -160, 1, 0)
+    titleLabel.Position = UDim2.new(0, 70, 0, 0)
+    titleLabel.BackgroundTransparency = 1
+    titleLabel.Text = "🫐 Cosmic Blueberry UI Library"
+    titleLabel.TextColor3 = Color3.fromRGB(173, 216, 230)
+    titleLabel.TextScaled = true
+    titleLabel.Font = Enum.Font.GothamBold
+    titleLabel.Parent = self.TitleBar
+    
+    -- Hamburger (3 lines)
+    self.Hamburger = Instance.new("TextButton")
+    self.Hamburger.Size = UDim2.new(0, 50, 0, 50)
+    self.Hamburger.Position = UDim2.new(0, 10, 0, 5)
+    self.Hamburger.BackgroundTransparency = 1
+    self.Hamburger.Text = "≡"
+    self.Hamburger.TextColor3 = Color3.fromRGB(255, 255, 255)
+    self.Hamburger.TextScaled = true
+    self.Hamburger.Font = Enum.Font.GothamBold
+    self.Hamburger.Parent = self.TitleBar
+    
+    -- Minimize Button
+    self.MinimizeBtn = Instance.new("TextButton")
+    self.MinimizeBtn.Size = UDim2.new(0, 40, 0, 40)
+    self.MinimizeBtn.Position = UDim2.new(1, -90, 0.5, -20)
+    self.MinimizeBtn.BackgroundTransparency = 1
+    self.MinimizeBtn.Text = "−"
+    self.MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    self.MinimizeBtn.TextScaled = true
+    self.MinimizeBtn.Font = Enum.Font.GothamBold
+    self.MinimizeBtn.Parent = self.TitleBar
+    
+    -- Close Button
+    self.CloseBtn = Instance.new("TextButton")
+    self.CloseBtn.Size = UDim2.new(0, 40, 0, 40)
+    self.CloseBtn.Position = UDim2.new(1, -40, 0.5, -20)
+    self.CloseBtn.BackgroundTransparency = 1
+    self.CloseBtn.Text = "×"
+    self.CloseBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+    self.CloseBtn.TextScaled = true
+    self.CloseBtn.Font = Enum.Font.GothamBold
+    self.CloseBtn.Parent = self.TitleBar
+    
+    -- Sidebar (starts closed)
+    self.Sidebar = Instance.new("Frame")
+    self.Sidebar.Size = UDim2.new(0, 0, 1, -60)
+    self.Sidebar.Position = UDim2.new(0, 0, 0, 60)
+    self.Sidebar.BackgroundColor3 = Color3.fromRGB(20, 25, 55)
+    self.Sidebar.Parent = self.MainFrame
+    
+    local sidebarCorner = Instance.new("UICorner")
+    sidebarCorner.CornerRadius = UDim.new(0, 16)
+    sidebarCorner.Parent = self.Sidebar
+    
+    local tabList = Instance.new("UIListLayout")
+    tabList.SortOrder = Enum.SortOrder.LayoutOrder
+    tabList.Padding = UDim.new(0, 5)
+    tabList.Parent = self.Sidebar
+    
+    -- Content Area
+    self.Content = Instance.new("Frame")
+    self.Content.Size = UDim2.new(1, -20, 1, -80)
+    self.Content.Position = UDim2.new(0, 220, 0, 70)
+    self.Content.BackgroundTransparency = 1
+    self.Content.Parent = self.MainFrame
+    
+    -- Hamburger click → slide sidebar
+    self.Hamburger.MouseButton1Click:Connect(function()
+        if self.Sidebar.Size.X.Offset == 0 then
+            TweenService:Create(self.Sidebar, TweenInfo.new(0.35, Enum.EasingStyle.Quint), {Size = UDim2.new(0, 220, 1, -60)}):Play()
+        else
+            TweenService:Create(self.Sidebar, TweenInfo.new(0.35, Enum.EasingStyle.Quint), {Size = UDim2.new(0, 0, 1, -60)}):Play()
+        end
+    end)
+    
+    -- Minimize
+    self.MinimizeBtn.MouseButton1Click:Connect(function()
+        if self.Content.Visible then
+            self.Content.Visible = false
+            self.Sidebar.Visible = false
+            TweenService:Create(self.MainFrame, TweenInfo.new(0.3), {Size = UDim2.new(0, 700, 0, 60)}):Play()
+        else
+            TweenService:Create(self.MainFrame, TweenInfo.new(0.3), {Size = UDim2.new(0, 700, 0, 500)}):Play()
+            wait(0.3)
+            self.Content.Visible = true
+        end
+    end)
+    
+    -- Close
+    self.CloseBtn.MouseButton1Click:Connect(function()
+        self.ScreenGui:Destroy()
+    end)
+    
+    -- Library API
+    function self:CreateTab(tabName)
+        local tabButton = Instance.new("TextButton")
+        tabButton.Size = UDim2.new(1, -10, 0, 55)
+        tabButton.Position = UDim2.new(0, 5, 0, 0)
+        tabButton.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+        tabButton.Text = "🫐 " .. tabName
+        tabButton.TextColor3 = Color3.new(1, 1, 1)
+        tabButton.TextScaled = true
+        tabButton.Font = Enum.Font.GothamSemibold
+        tabButton.Parent = self.Sidebar
+        
+        local btnCorner = Instance.new("UICorner")
+        btnCorner.CornerRadius = UDim.new(0, 12)
+        btnCorner.Parent = tabButton
+        
+        local contentFrame = Instance.new("Frame")
+        contentFrame.Size = UDim2.new(1, 0, 1, 0)
+        contentFrame.BackgroundTransparency = 1
+        contentFrame.Visible = false
+        contentFrame.Parent = self.Content
+        
+        tabButton.MouseButton1Click:Connect(function()
+            for _, child in ipairs(self.Content:GetChildren()) do
+                if child:IsA("Frame") then child.Visible = false end
+            end
+            contentFrame.Visible = true
+        end)
+        
+        local tab = {}
+        
+        function tab:AddButton(text, callback)
+            local btn = Instance.new("TextButton")
+            btn.Size = UDim2.new(1, -20, 0, 55)
+            btn.Position = UDim2.new(0, 10, 0, 0)
+            btn.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+            btn.Text = text
+            btn.TextColor3 = Color3.new(1, 1, 1)
+            btn.TextScaled = true
+            btn.Font = Enum.Font.GothamBold
+            btn.Parent = contentFrame
+            
+            local corner = Instance.new("UICorner")
+            corner.CornerRadius = UDim.new(0, 12)
+            corner.Parent = btn
+            
+            btn.MouseButton1Click:Connect(callback)
+            return btn
+        end
+        
+        function tab:AddToggle(text, default, callback)
+            local toggleFrame = Instance.new("Frame")
+            toggleFrame.Size = UDim2.new(1, -20, 0, 55)
+            toggleFrame.BackgroundTransparency = 1
+            toggleFrame.Parent = contentFrame
+            
+            local label = Instance.new("TextLabel")
+            label.Size = UDim2.new(0.65, 0, 1, 0)
+            label.BackgroundTransparency = 1
+            label.Text = text
+            label.TextColor3 = Color3.new(1, 1, 1)
+            label.TextScaled = true
+            label.Font = Enum.Font.GothamSemibold
+            label.Parent = toggleFrame
+            
+            local switch = Instance.new("TextButton")
+            switch.Size = UDim2.new(0, 70, 0, 35)
+            switch.Position = UDim2.new(1, -80, 0.5, -17.5)
+            switch.BackgroundColor3 = default and Color3.fromRGB(138, 43, 226) or Color3.fromRGB(80, 80, 80)
+            switch.Text = ""
+            switch.Parent = toggleFrame
+            
+            local switchCorner = Instance.new("UICorner")
+            switchCorner.CornerRadius = UDim.new(1, 0)
+            switchCorner.Parent = switch
+            
+            local state = default
+            switch.MouseButton1Click:Connect(function()
+                state = not state
+                switch.BackgroundColor3 = state and Color3.fromRGB(138, 43, 226) or Color3.fromRGB(80, 80, 80)
+                callback(state)
+            end)
+            return {Set = function(newState) state = newState; switch.BackgroundColor3 = state and Color3.fromRGB(138, 43, 226) or Color3.fromRGB(80, 80, 80) end}
+        end
+        
+        return tab
+    end
+    
+    return self
+end
+
+-- Example usage (uncomment after loading):
+-- local ui = CosmicBlueberry.new()
+-- local combat = ui:CreateTab("Combat Hacks")
+-- combat:AddButton("Kill Aura", function() print("🔥 Kill Aura activated!") end)
+-- combat:AddToggle("God Mode", false, function(state) print("God Mode:", state) end)
